@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose"
+import { Collections } from "../config/collections"
 
 export interface IUser extends Document {
  name: string
@@ -35,4 +36,4 @@ const userSchema = new Schema<IUser>(
  }
 )
 
-export const User = mongoose.model<IUser>("User", userSchema)
+export const User = mongoose.model<IUser>("User", userSchema, Collections.Users)

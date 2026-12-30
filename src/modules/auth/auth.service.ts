@@ -1,9 +1,9 @@
 import { User } from "../../models/user.model.js"
-import { JwtHelper } from "../../utils/jwt.helper.js"
 import { PasswordHelper } from "../../utils/password.helper.js"
+import { AccessTokenService } from "../access-token/access-token.service.js"
 import type { RegisterInput, LoginInput } from "./auth.validation.js"
 
-export class AuthService {
+export class AuthService extends AccessTokenService {
 
  async register(data: RegisterInput) {
   const email = data.email.toLowerCase()
@@ -34,14 +34,13 @@ export class AuthService {
 
   const isPasswordValid = await PasswordHelper.compare(data.password, user.password)
   if (!isPasswordValid) throw new Error("Invalid email or password")
-
-  const accessToken = JwtHelper.generateToken({ userId: user._id.toString() })
+  const accessToken = await this.generate({ userId: user._id.toString() })
 
   return {
    user: {
     id: user._id,
     name: user.name,
-    email: user.email,
+    email: user.email
    },
    accessToken
   }

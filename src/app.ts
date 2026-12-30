@@ -26,9 +26,17 @@ app.use(
 app.use(express.json({ limit: "2mb" }))
 app.use(express.urlencoded({ extended: true, limit: "2mb" }))
 
-// Health check (public)
+// Public health check (no-cache so probes never hit stale proxies)
 app.get("/health", (_req, res) => {
- res.status(200).json({ success: true, message: "Backend server is running" })
+ res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
+
+ res.status(200).json({
+  ok: true,
+  status: "healthy",
+  service: "backend",
+  timestamp: new Date().toISOString(),
+  uptimeSeconds: Math.floor(process.uptime())
+ })
 })
 
 // API routes
