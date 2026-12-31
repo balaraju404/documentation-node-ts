@@ -1,18 +1,24 @@
 import type { Request, Response, NextFunction } from "express"
-import { JwtHelper } from "../utils/jwt.helper.js"
 import { ResponseHelper } from "../utils/response.helper.js"
+import { AccessTokenService } from "../modules/access-token/access-token.service.js"
 
 declare global {
  namespace Express {
   interface Request {
-   auth?: {
-    userId: string
-   }
+   auth?: AuthUser
   }
  }
 }
 
+export interface AuthUser {
+ userId: string
+ userName: string
+}
+
 export class AuthMiddleware {
+
+ private accessTokenService = new AccessTokenService()
+
  private readonly publicRoutes = [
   { method: "POST", path: "/auth/register" },
   { method: "POST", path: "/auth/login" },
@@ -23,7 +29,7 @@ export class AuthMiddleware {
   return this.publicRoutes.some((route) => route.method === req.method && route.path === req.path)
  }
 
- authenticate = (req: Request, res: Response, next: NextFunction): void => {
+ authenticate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   // Skip authentication for public routes
   if (this.isPublicRoute(req)) {
    next()
@@ -45,15 +51,11 @@ export class AuthMiddleware {
     return
    }
 
-   const decoded = JwtHelper.verifyToken(token)
-
-   if (typeof decoded.userId !== "string" || !decoded.userId.trim()) {
-    ResponseHelper.error(res, "Invalid authentication token", 401)
-    return
-   }
+   const authUser = await this.accessTokenService.verify(token)
 
    req.auth = {
-    userId: decoded.userId
+    userId: authUser.userId.toString(),
+    userName: authUser.userName
    }
 
    next()

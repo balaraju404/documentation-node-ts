@@ -11,8 +11,9 @@ import { MongoHelper } from "../../utils/mongo.helper.js"
 
 const TOKEN_TTL_MINUTES = 30
 
-interface AccessTokenJwtPayload extends JwtPayload {
+export interface AccessTokenJwtPayload extends JwtPayload {
  userId: string
+ userName: string
  accessToken: string
 }
 
@@ -21,20 +22,21 @@ export class AccessTokenService {
   * 1. LOGIN: Generates a new active access token and returns a signed JWT.
   */
  async generate(data: GenerateAccessTokenInput) {
-  const { userId } = generateAccessTokenSchema.parse(data)
+  const { userId, userName } = generateAccessTokenSchema.parse(data)
 
   const rawAccessToken = JwtHelper.generateAlphanumericString(32)
   const validDate = new Date(Date.now() + TOKEN_TTL_MINUTES * 60 * 1000)
 
   await AccessToken.create({
    userId: MongoHelper.toObjectId(userId),
+   userName,
    accessToken: rawAccessToken,
    status: AccessTokenStatus.ACTIVE,
    validDate
   })
 
   const jwtToken = JwtHelper.generateToken(
-   { userId, accessToken: rawAccessToken },
+   { userId, userName, accessToken: rawAccessToken },
    `${TOKEN_TTL_MINUTES}m`
   )
 
@@ -70,8 +72,8 @@ export class AccessTokenService {
 
   return {
    userId: tokenRecord.userId,
-   tokenId: tokenRecord._id,
-   validDate: tokenRecord.validDate
+   userName: tokenRecord.userName,
+   tokenId: tokenRecord._id
   }
  }
 
@@ -86,7 +88,7 @@ export class AccessTokenService {
   await AccessToken.findByIdAndUpdate(verified.tokenId, { status: AccessTokenStatus.REVOKED })
 
   // Issue a brand new token
-  return this.generate({ userId: verified.userId.toString() })
+  return this.generate({ userId: verified.userId.toString(), userName: verified.userName })
  }
 
  /**

@@ -1,7 +1,8 @@
 import { z } from "zod"
+import { userNameSchema } from "../../utils/validation.helper"
 
 export const registerSchema = z.object({
- name: z.string().min(2).max(100),
+ name: userNameSchema,
  email: z.email(),
  password: z.string().min(8)
 })

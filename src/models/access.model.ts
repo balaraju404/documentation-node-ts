@@ -1,9 +1,10 @@
 import mongoose, { Schema, Document, Types } from "mongoose"
-import { Collections } from "../config/collections.js"
+import { DB_ENTITIES } from "../config/collections.js"
 import { AccessTokenStatus } from "../modules/access-token/access-token.validation.js"
 
 export interface IAccessToken extends Document {
  userId: Types.ObjectId
+ userName: string
  accessToken: string
  status: AccessTokenStatus
  validDate: Date
@@ -15,9 +16,14 @@ const accessTokenSchema = new Schema<IAccessToken>(
  {
   userId: {
    type: Schema.Types.ObjectId,
-   ref: "User", // Adjust if your User model is registered under a different name
+   ref: DB_ENTITIES.User.model,
    required: true,
    index: true
+  },
+  userName: {
+   type: String,
+   required: true,
+   trim: true
   },
   accessToken: {
    type: String,
@@ -42,7 +48,7 @@ const accessTokenSchema = new Schema<IAccessToken>(
 )
 
 export const AccessToken = mongoose.model<IAccessToken>(
- "AccessToken",
+ DB_ENTITIES.AccessToken.model,
  accessTokenSchema,
- Collections.AccessTokens
+ DB_ENTITIES.AccessToken.collection
 )

@@ -12,7 +12,8 @@ const envSchema = z.object({
  MONGODB_DATABASE: z.string(),
  JWT_SECRET: z.string().min(32),
  JWT_EXPIRES_IN: z.string().default("30m"),
- CLIENT_URL: z.url()
+ CLIENT_URL: z.url(),
+ ACCESS_TOKEN_KEY: z.string().default("access-token")
 })
 
 const result = envSchema.safeParse(process.env)

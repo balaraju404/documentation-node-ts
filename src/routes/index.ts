@@ -1,15 +1,14 @@
 import { Router } from "express"
 import authRoutes from "../modules/auth/auth.routes.js"
+import workSpaceRoutes from "../modules/workspace/workspace.routes.js"
 
 const apiRouter = Router()
 
 apiRouter.use("/auth", authRoutes)
+apiRouter.use("/ws", workSpaceRoutes)
 
 // User routes
 // apiRouter.use("/users", userRouter)
-
-// Workspace routes
-// apiRouter.use("/workspaces", workspaceRouter)
 
 // Project routes
 // apiRouter.use("/projects", projectRouter)

@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose"
-import { Collections } from "../config/collections"
+import { DB_ENTITIES } from "../config/collections"
 
 export interface IUser extends Document {
  name: string
@@ -36,4 +36,4 @@ const userSchema = new Schema<IUser>(
  }
 )
 
-export const User = mongoose.model<IUser>("User", userSchema, Collections.Users)
+export const User = mongoose.model<IUser>(DB_ENTITIES.User.model, userSchema, DB_ENTITIES.User.collection)

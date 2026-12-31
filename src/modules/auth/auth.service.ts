@@ -34,7 +34,7 @@ export class AuthService extends AccessTokenService {
 
   const isPasswordValid = await PasswordHelper.compare(data.password, user.password)
   if (!isPasswordValid) throw new Error("Invalid email or password")
-  const accessToken = await this.generate({ userId: user._id.toString() })
+  const accessToken = await this.generate({ userId: user._id.toString(), userName: user.name })
 
   return {
    user: {

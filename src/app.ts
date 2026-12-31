@@ -39,7 +39,7 @@ app.get("/health", (_req, res) => {
  })
 })
 
-// API routes
+// API Routes
 app.use("", authMiddleware.authenticate, apiRouter)
 
 export default app

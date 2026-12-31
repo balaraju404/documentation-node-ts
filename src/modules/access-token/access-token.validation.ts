@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { mongoIdSchema } from "../../utils/validation.helper.js"
+import { mongoIdSchema, userNameSchema } from "../../utils/validation.helper.js"
 
 export enum AccessTokenStatus {
  ACTIVE = "ACTIVE",
@@ -9,7 +9,8 @@ export enum AccessTokenStatus {
 }
 
 export const generateAccessTokenSchema = z.object({
- userId: mongoIdSchema
+ userId: mongoIdSchema,
+ userName: userNameSchema
 })
 
 export const tokenStringSchema = z.object({
